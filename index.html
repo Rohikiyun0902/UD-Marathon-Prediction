@@ -564,7 +564,7 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
       <path d="M8 40 H30"/><path d="M4 55 H26"/><path d="M10 70 H30"/>
     </g>
 </svg>
-    </span><span class="ver">Ver2.12291911</span></span>
+    </span><span class="ver">Ver2.12292036</span></span>
   </header>
 
   <section>
@@ -573,7 +573,7 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
       <div class="ocrbar">
         <button type="button" class="sub-btn ocrbtn" id="ocrBtn">📷 スクショから読み取り</button>
         <input type="file" id="ocrFile" accept="image/*" multiple hidden>
-        <div class="ocrmsg" id="ocrMsg">ランニングアプリの結果画面のスクショ(複数枚可)から、距離・タイム・ペース・心拍を自動入力します。</div>
+        <div class="ocrmsg" id="ocrMsg">ランニングアプリの結果画面のスクショ(複数枚可)から、日付・スタート時刻・距離・タイム・ペース・心拍を自動入力します。</div>
       </div>
       <div class="g6">
         <div class="c6 grpbox">
@@ -772,7 +772,7 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
     <div class="notice-ttl" id="noticeTtl">アップデートのお知らせ</div>
     <p class="notice-lead">今回の変更点です。</p>
     <ol class="notice-list">
-      <li><b>スクショから読み取りを追加</b><span class="notice-new">NEW</span><br>「今日のランを記録」の「📷 スクショから読み取り」で、ランニングアプリの結果画面から距離・タイム・ペース・心拍を自動入力します。読み取りは端末内で行い、画像は送信しません。</li>
+      <li><b>スクショから読み取りを追加</b><span class="notice-new">NEW</span><br>「今日のランを記録」の「📷 スクショから読み取り」で、ランニングアプリの結果画面から日付・スタート時刻・距離・タイム・ペース・心拍を自動入力します。読み取りは端末内で行い、画像は送信しません。</li>
       <li><b>Garmin連携(試験版)を廃止</b><span class="notice-new">NEW</span><br>スクショからの読み取りに置き換えました。保存していた接続設定は自動で削除されます。</li>
     </ol>
     <p class="notice-sub">これまでの変更</p>
@@ -1263,9 +1263,9 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
    $("pb5m").innerHTML=mm(12,45);$("pb5s").innerHTML=ss;$("pb10m").innerHTML=mm(25,90);$("pb10s").innerHTML=ss;
    $("pbHh").innerHTML=mm(1,3);$("pbHm").innerHTML=ss.replace(/>(\d)</g,">0$1<");$("pbHs").innerHTML=ss;}
   fillSel($("sAge"),15,90,"--");fillSel($("sRest"),30,100,"--");fillSel($("sMax"),140,230,"推定");fillSel($("sVo2"),25,85,"なし");
-  $("fDk").innerHTML=Array.from({length:50},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join("");
+  $("fDk").innerHTML=Array.from({length:51},(_,i)=>`<option value="${i}">${i}</option>`).join("");
   $("fDd").innerHTML=Array.from({length:10},(_,i)=>`<option value="${i}">${i}</option>`).join("");
-  function setDist(v){v=Math.round((+v||0)*10)/10;const k=Math.max(1,Math.min(50,Math.floor(v))),d=Math.round((v-Math.floor(v))*10);
+  function setDist(v){v=Math.round((+v||0)*10)/10;const k=Math.max(0,Math.min(50,Math.floor(v))),d=Math.round((v-Math.floor(v))*10);
     $("fDk").value=k;$("fDd").value=d;$("fDist").value=(k+d/10).toFixed(1);}
   ["fDk","fDd"].forEach(id=>$(id).addEventListener("change",()=>{
     $("fDist").value=(+$("fDk").value+(+$("fDd").value)/10).toFixed(1);
@@ -1355,7 +1355,7 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
   // レース当日条件を初期値(びわ湖マラソン2026)に戻す
   $("raceReset").addEventListener("click",()=>{setSel($("raceTemp"),5);setSel($("raceHum"),66);$("raceWeather").value="cloudy";readSettings();save();render();});
   // アップデートのお知らせ:この版で初めて開いたときだけ表示
-  const NOTICE_VER="2026-12-29b";
+  const NOTICE_VER="2026-12-29c";
   (function(){const el=$("notice");if(state.settings.noticeSeen===NOTICE_VER)return;
     el.hidden=false;setTimeout(()=>{try{$("noticeOk").focus();}catch(_){}},50);
     const close=()=>{el.hidden=true;state.settings.noticeSeen=NOTICE_VER;save();};
@@ -1404,6 +1404,7 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
   $("raceCancel").addEventListener("click",()=>setRaceForm(false));
   /* ---------- スクショから読み取り(端末内で文字認識。画像はどこにも送信しない) ---------- */
   // ブラウザ版と共通の解析ロジック(lines: [{text, bbox:{x0,y0,x1,y1}}], 画像の幅W)
+  // ブラウザ版と共通の解析ロジック(lines: [{text, bbox:{x0,y0,x1,y1}}], 画像の幅W)
   function parseRunShot(lines,W){
     const L=lines.map(l=>({t:l.text.replace(/\s+/g,"").replace(/[，,]/g,".").replace(/[：]/g,":").replace(/[Oo](?=\d)|(?<=\d)[Oo]/g,"0"),b:l.bbox}))
       .filter(l=>l.t);
@@ -1417,8 +1418,9 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
     };
     const LAB=[
       ["dist",/^距離/],["time",/^(合計タイム|時間|タイム|経過時間|総時間|移動時間)$/],["pace",/^平均ペース$/],
-      ["hr",/^平均心拍(数)?$/],["hrMax",/^最大心拍(数)?$/]];
-    const valRe=k=>k==="hrMax"?VAL.hr:VAL[k];
+      ["hr",/^平均心拍(数)?$/],["hrMax",/^最大心拍(数)?$/],
+      ["start",/^(スタート時間|スタート時刻|開始時刻|開始時間|開始|スタート)$/]];
+    const valRe=k=>k==="hrMax"?VAL.hr:k==="start"?/^((?:午前|午後|AM|PM)?\d{1,2}:\d{2})(?:AM|PM)?$/i:VAL[k];
     // ラベルに対応する値:同じ行の右側を優先、なければ真上(大きな数字の下にラベルがある画面)
     function findVal(lab,k){
       const re=valRe(k);let best=null,bs=1e9;
@@ -1442,6 +1444,9 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
         const v=findVal(l,k);if(v)out[k]=v;
       }
     }
+    // 日付:「2026/12/13」「2026年12月13日」「2026-12-13」(行のどこにあってもよい)
+    for(const l of L){const m=l.t.match(/(20\d{2})[\/.\-年](\d{1,2})[\/.\-月](\d{1,2})/);
+      if(m){const mo=+m[2],d=+m[3];if(mo>=1&&mo<=12&&d>=1&&d<=31){out.date=`${m[1]}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;break;}}}
     // 時刻:「1時間前」「15分前」
     for(const l of L){const m=l.t.match(/^(\d{1,2})(時間|分)前$/);if(m){out.agoMin=+m[1]*(m[2]==="時間"?60:1);break;}}
     // 変換
@@ -1453,6 +1458,9 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
     if(out.hr){const v=+out.hr;if(v>=60&&v<=230)r.hr=v;}
     if(out.hrMax){const v=+out.hrMax;if(v>=60&&v<=240)r.hrMax=v;}
     if(out.agoMin!=null)r.agoMin=out.agoMin;
+    if(out.date)r.date=out.date;
+    if(out.start){const pm=/午後|PM/i.test(out.start),am=/午前|AM/i.test(out.start);const [hh,mm]=out.start.replace(/[^\d:]/g,"").split(":").map(Number);
+      let H=hh;if(pm&&H<12)H+=12;if(am&&H===12)H=0;if(H>=0&&H<=23&&mm>=0&&mm<=59)r.startMin=H*60+mm;}
     // 足りない項目を他から計算
     if(!r.dist&&r.sec&&r.paceSec)r.dist=Math.round(r.sec/r.paceSec*100)/100;
     if(!r.sec&&r.dist&&r.paceSec)r.sec=Math.round(r.dist*r.paceSec);
@@ -1505,12 +1513,13 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
   });
   function applyOcr(g){
     const hit=[],miss=[];const flash=ids=>ids.forEach(id=>{const el=$(id);if(!el)return;el.classList.remove("ocr-hit");void el.offsetWidth;el.classList.add("ocr-hit");});
-    if(g.agoMin!=null&&g.sec){   // 「1時間前」などから走り始め時刻を逆算
-      const st=new Date(Date.now()-g.agoMin*60e3-g.sec*1e3);
-      $("fDate").value=`${st.getFullYear()}-${pad(st.getMonth()+1)}-${pad(st.getDate())}`;$("fDate").dispatchEvent(new Event("change"));
-      $("fSh").value=st.getHours();$("fSm").value=Math.floor(st.getMinutes()/5)*5;$("fSh").dispatchEvent(new Event("change"));
-      hit.push(`走り始め <b>${st.getHours()}:${pad(Math.floor(st.getMinutes()/5)*5)}</b>`);flash(["fSh","fSm"]);
-    }
+    // 日付・走り始め時刻:画面に表示があればそれを使い、なければ「1時間前」などから逆算
+    let dStr=g.date||null,sMin=g.startMin!=null?g.startMin:null;
+    if((!dStr||sMin==null)&&g.agoMin!=null&&g.sec){const st=new Date(Date.now()-g.agoMin*60e3-g.sec*1e3);
+      if(!dStr)dStr=`${st.getFullYear()}-${pad(st.getMonth()+1)}-${pad(st.getDate())}`;if(sMin==null)sMin=st.getHours()*60+st.getMinutes();}
+    if(dStr){$("fDate").value=dStr;$("fDate").dispatchEvent(new Event("change"));hit.push(`日付 <b>${fmtDateText(dStr)}</b>`);flash(["fDateTxt"]);}
+    if(sMin!=null){const H=Math.floor(sMin/60),M=sMin%60;setSel($("fSh"),H);setSel($("fSm"),M);$("fSh").dispatchEvent(new Event("change"));
+      hit.push(`走り始め <b>${H}:${pad(M)}</b>`);flash(["fSh","fSm"]);}
     if(g.dist){setDist(g.dist);hit.push(`距離 <b>${(+$("fDist").value).toFixed(1)}km</b>`);flash(["fDk","fDd"]);}else miss.push("距離");
     if(g.sec){setTime(g.sec);hit.push(`タイム <b>${hms(g.sec)}</b>`);flash(["fTh","fTm","fTs"]);lastEdited="time";}else miss.push("タイム");
     if(g.paceSec)setPace(g.paceSec);else if(g.dist&&g.sec)setPace(g.sec/(+$("fDist").value));   // 画面に表示されたペースを優先
