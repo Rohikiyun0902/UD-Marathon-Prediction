@@ -512,21 +512,29 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
 .raceform-btns .sub-btn{margin:0}
 .raceadd-btn{background:linear-gradient(180deg,#FFE3EA,#F7A9BE)!important;border-color:#E893AA!important;color:#6B2238!important;box-shadow:0 3px 0 #C9738C}
 
-/* Garmin連携 */
-.gkeyrow{display:flex;gap:6px}
-.gkeyrow input{flex:1;min-width:0;font-size:14px!important;font-family:ui-monospace,Menlo,Consolas,monospace!important;font-weight:400!important;letter-spacing:0}
-.gmini{flex:none;height:40px;padding:0 10px;font-size:12px;font-weight:700;border-radius:8px}
-.gbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.gbtns .sub-btn{margin:0;height:42px;padding:0 6px}
-.gimport{background:linear-gradient(180deg,#FFE3EA,#F7A9BE)!important;border-color:#E893AA!important;color:#6B2238!important;box-shadow:0 3px 0 #C9738C}
-.gimport:disabled,.gbtns .sub-btn:disabled{opacity:.5;box-shadow:none}
-.gauto{font-size:13px;font-weight:700;color:var(--ink)}
-.gstatus{font-size:12.5px;line-height:1.5;padding:6px 8px;border-radius:8px;background:var(--course-soft);color:var(--ink);word-break:break-all}
-.gstatus.ok{border-left:4px solid #8EE3A8}.gstatus.ng{border-left:4px solid #FFB08A}
-.gdel{height:28px;margin-top:6px;background:transparent;border:1px solid #E07A6A;color:#FFB4A6}
-.gsrc{display:inline-block;margin-left:4px;padding:0 4px;font-size:9.5px;font-weight:700;line-height:1.5;border-radius:3px;background:#1E6FB8;color:#fff;vertical-align:1px}
-
 .panel a{color:#8EC5FF}
+
+/* ランニング登録後のアドバイス */
+.adv-sum{background:rgba(0,0,0,.18);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:13px;line-height:1.6}
+.adv-sum .adv-type{display:inline-block;padding:0 7px;margin-right:6px;border-radius:4px;background:#F2C230;color:#1C2A44;font-weight:700;font-size:12px}
+.adv-sum b{color:#F2C230}
+.adv-sum .up{color:#8EE3A8;font-weight:700}.adv-sum .down{color:#FFB08A;font-weight:700}
+.adv-list{list-style:none;margin:0 0 12px;padding:0}
+.adv-list li{position:relative;padding:8px 0 8px 30px;border-top:1px dashed rgba(255,255,255,.18);font-size:13.5px;line-height:1.6}
+.adv-list li:first-child{border-top:0}
+.adv-list .ic{position:absolute;left:0;top:7px;font-size:18px;line-height:1.3}
+.adv-list b{display:block;color:#F2C230;font-size:14px}
+
+/* スクショ読み取り */
+.ocrbar{margin-bottom:8px}
+.ocrbtn{width:100%;height:42px;margin:0;font-size:15px;font-weight:700;box-sizing:border-box}
+.ocrbtn:disabled{opacity:.6}
+.ocrmsg{font-size:12px;line-height:1.5;color:var(--sub);margin-top:5px}
+.ocrmsg.ok{color:var(--ink)}.ocrmsg.ng{color:#FFB08A}
+.ocrmsg b{color:#F2C230}
+.ocr-hit{animation:ocrhit 1.6s ease-out 1}
+@keyframes ocrhit{0%{box-shadow:0 0 0 3px #F2C230}100%{box-shadow:0 0 0 3px transparent}}
+@media (prefers-reduced-motion:reduce){.ocr-hit{animation:none}}
 </style>
 </head>
 <body>
@@ -556,12 +564,17 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
       <path d="M8 40 H30"/><path d="M4 55 H26"/><path d="M10 70 H30"/>
     </g>
 </svg>
-    </span><span class="ver">Ver2.12052257</span></span>
+    </span><span class="ver">Ver2.12291911</span></span>
   </header>
 
   <section>
     <h2 class="sh" data-en="TODAY'S RUN">今日のランを記録</h2>
     <div class="panel">
+      <div class="ocrbar">
+        <button type="button" class="sub-btn ocrbtn" id="ocrBtn">📷 スクショから読み取り</button>
+        <input type="file" id="ocrFile" accept="image/*" multiple hidden>
+        <div class="ocrmsg" id="ocrMsg">ランニングアプリの結果画面のスクショ(複数枚可)から、距離・タイム・ペース・心拍を自動入力します。</div>
+      </div>
       <div class="g6">
         <div class="c6 grpbox">
           <div class="daterow">
@@ -699,22 +712,6 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
 
   <section>
     <details class="backup">
-      <summary class="sh" data-en="GARMIN">Garmin連携(試験版)</summary>
-    <div class="panel">
-      <div class="g6">
-        <div class="c6"><label for="gKey">Personal APIキー</label>
-          <div class="gkeyrow"><input id="gKey" type="password" autocomplete="off" spellcheck="false" placeholder="Garmin Connectで発行したキーを貼り付け"><button type="button" id="gKeyShow" class="gmini">表示</button></div></div>
-        <div class="c6 gbtns"><button type="button" class="sub-btn" id="gSave">保存して接続テスト</button><button type="button" class="sub-btn gimport" id="gImport">Garminから取り込む</button></div>
-        <div class="c6"><label class="check gauto"><input id="gAuto" type="checkbox"><span>開いたときに自動で取り込む</span></label></div>
-        <div class="c6 gstatus" id="gStatus">キー未設定</div>
-      </div>
-      <div class="hint">直近30日のランニングを取り込み、日付・時刻・距離・タイム・心拍を自動で記録します(天気も自動取得)。キーは<a href="https://connect.garmin.com/app/settings/personalApiToken" target="_blank" rel="noopener">Garmin Connect(Web)の設定</a>で発行します。キーはこの端末のブラウザ内だけに保存し、書き出しファイルには含めません。<br><button type="button" class="gmini gdel" id="gForget">キーを削除</button></div>
-    </div>
-    </details>
-  </section>
-
-  <section>
-    <details class="backup">
       <summary class="sh" data-en="LOCATION">走る場所</summary>
     <div class="panel">
       <div class="g6">
@@ -739,7 +736,7 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
       <div class="err" id="bkMsg"></div>
       <div class="reset-box">
         <button type="button" id="resetBtn" class="danger-btn">全データ削除(初期状態に戻す)</button>
-        <div class="hint" id="resetNote">記録・レース結果・基礎情報・走る場所・Garminのキーをすべて消します。必要なら先に書き出してください。</div>
+        <div class="hint" id="resetNote">記録・レース結果・基礎情報・走る場所をすべて消します。必要なら先に書き出してください。</div>
       </div>
     </div>
     </details>
@@ -775,10 +772,12 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
     <div class="notice-ttl" id="noticeTtl">アップデートのお知らせ</div>
     <p class="notice-lead">今回の変更点です。</p>
     <ol class="notice-list">
-      <li><b>Garmin連携(試験版)を追加</b><span class="notice-new">NEW</span><br>Garmin ConnectのPersonal APIキーを登録すると、直近30日のランニング(日付・時刻・距離・タイム・心拍)を自動で取り込みます。画面下の「Garmin連携(試験版)」から設定できます。</li>
+      <li><b>スクショから読み取りを追加</b><span class="notice-new">NEW</span><br>「今日のランを記録」の「📷 スクショから読み取り」で、ランニングアプリの結果画面から距離・タイム・ペース・心拍を自動入力します。読み取りは端末内で行い、画像は送信しません。</li>
+      <li><b>Garmin連携(試験版)を廃止</b><span class="notice-new">NEW</span><br>スクショからの読み取りに置き換えました。保存していた接続設定は自動で削除されます。</li>
     </ol>
     <p class="notice-sub">これまでの変更</p>
     <ol class="notice-list notice-old">
+      <li><b>ラン登録後のアドバイスを追加</b><br>「記録して試算」の後に、練習の種類・強度・走行量・天候から、タイム向上のためのアドバイスを表示します。</li>
       <li><b>「コース」「全力で走った」を廃止(全力走は自動判定)</b><br>平均心拍がレース並みの強度(心拍予備率88%以上)の記録を、自動で全力走として評価します。</li>
       <li><b>過去の記録も新しい計算方法で再計算</b><br>計算方法を変えたときは、これまでの記録の予想タイムも新しい方法で計算し直します。</li>
       <li><b>記録一覧を月ごとに折りたたみ</b><br>月ごとに本数と月間走行距離を表示します。当月は開いた状態、それより前の月は畳んだ状態で表示します。</li>
@@ -788,6 +787,15 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
     </ol>
     <p class="notice-foot">詳しくは画面下の「試算の考え方」をご覧ください。</p>
     <button type="button" class="notice-btn" id="noticeOk">OK</button>
+  </div>
+</div>
+
+<div class="notice advice" id="advice" role="dialog" aria-modal="true" aria-labelledby="adviceTtl" hidden>
+  <div class="notice-box">
+    <div class="notice-ttl" id="adviceTtl">今日のランのアドバイス</div>
+    <div class="adv-sum" id="adviceSum"></div>
+    <ol class="adv-list" id="adviceList"></ol>
+    <button type="button" class="notice-btn" id="adviceOk">OK</button>
   </div>
 </div>
 
@@ -1012,6 +1020,7 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
     render();
     try{$("predSec").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});}catch(_){}
     if(!state.settings.rest||!maxHr(state.settings)){err.textContent="下の「あなたの基礎情報」に年齢と安静時心拍を入れると試算できます。";}
+    else setTimeout(()=>showAdvice(r),400);
   });
 
   function render(){
@@ -1054,7 +1063,7 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
       const e=evalRun(r,s), w=WEATHER.find(x=>x[0]===r.weather);
       const cond=[r.temp!=null?`気温${r.temp}℃`:null,r.hum!=null?`湿度${r.hum}%`:null,w?w[1]:null,r.course?(r.course>2?"坂多め":"起伏あり"):null,r.hr?`HR${r.hr}${r.hrMax?`/${r.hrMax}`:""}`:null,r.race?"全力走":null].filter(Boolean).join("・");
       return `<li class="${e.vdot||r.predMin?"":"bad"}">
-        <div><div class="top">${fmtDate(r.date)}${r.garminId?`<span class="gsrc">G</span>`:""}${r.start?` <span class="num">${esc(r.start)}</span>`:""} <span class="num">${r.dist}km</span> <span class="num">${hms(r.sec)}</span>(<span class="num">${ms(r.sec/r.dist)}</span>/km)</div>
+        <div><div class="top">${fmtDate(r.date)}${r.start?` <span class="num">${esc(r.start)}</span>`:""} <span class="num">${r.dist}km</span> <span class="num">${hms(r.sec)}</span>(<span class="num">${ms(r.sec/r.dist)}</span>/km)</div>
         <div class="cond">${esc(cond)}</div></div>
         <div class="pred">${r.predMin?`<span class="num">${hms(r.predMin*60)}</span>`:e.vdot?`<span class="num">${hms(marathonMin(e.vdot)*60)}</span>`:`<span class="num">—</span>`}
           <div class="pv"><small>${r.predMin?`VDOT ${(r.predVdot||0).toFixed(1)}`:e.vdot?`VDOT ${e.vdot.toFixed(1)}`:esc(e.why)}</small><button class="del" data-id="${r.id}" aria-label="${esc(r.date)}の記録を削除">× 削除</button></div></div></li>`;
@@ -1346,7 +1355,7 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
   // レース当日条件を初期値(びわ湖マラソン2026)に戻す
   $("raceReset").addEventListener("click",()=>{setSel($("raceTemp"),5);setSel($("raceHum"),66);$("raceWeather").value="cloudy";readSettings();save();render();});
   // アップデートのお知らせ:この版で初めて開いたときだけ表示
-  const NOTICE_VER="2026-12-05a";
+  const NOTICE_VER="2026-12-29b";
   (function(){const el=$("notice");if(state.settings.noticeSeen===NOTICE_VER)return;
     el.hidden=false;setTimeout(()=>{try{$("noticeOk").focus();}catch(_){}},50);
     const close=()=>{el.hidden=true;state.settings.noticeSeen=NOTICE_VER;save();};
@@ -1393,103 +1402,200 @@ input:not([type=checkbox]):not([type=hidden]),select,.datebox{height:40px!import
     if(open){setTimeout(()=>{try{fitDigits();$("rName").focus();}catch(_){}},30);}else{$("raceErr").textContent="";}}
   $("raceNew").addEventListener("click",()=>setRaceForm(true));
   $("raceCancel").addEventListener("click",()=>setRaceForm(false));
-  /* ---------- Garmin連携(試験版):Garmin Connect Personal API ---------- */
-  const G_LS="marathon-garmin-v1", G_BASE="https://personal.connectapi.garmin.com";
-  let gcfg={key:"",token:"",exp:0,auto:true,last:0};
-  try{Object.assign(gcfg,JSON.parse(localStorage.getItem(G_LS)||"{}"));}catch(_){}
-  const gSave=()=>{try{localStorage.setItem(G_LS,JSON.stringify(gcfg));}catch(_){}};
-  function gMsg(t,cls){const e=$("gStatus");e.textContent=t;e.className="c6 gstatus"+(cls?" "+cls:"");}
-  function gSync(){$("gKey").value=gcfg.key||"";$("gAuto").checked=!!gcfg.auto;$("gImport").disabled=!gcfg.key;
-    if(!gcfg.key)gMsg("キー未設定");else if(gcfg.last)gMsg(`キー設定済み。前回の取り込み:${fmtAt(gcfg.last)}`,"ok");else gMsg("キー設定済み(未取り込み)");}
-  function gErr(e){
-    if(e&&e.kind==="blocked")return "Garminに接続できませんでした。ブラウザからの直接接続がGarmin側で許可されていない可能性があります(試験版の制約)。";
-    if(e&&e.status===401||e&&e.status===403)return "認証に失敗しました。APIキーが正しいか、有効期限が切れていないか確認してください。";
-    if(e&&e.status===429)return "アクセスが多すぎるため、Garminに一時的に制限されました。時間をおいて再度お試しください。";
-    if(e&&e.status)return `Garminがエラーを返しました(HTTP ${e.status})。`;
-    if(e&&e.kind==="timeout")return "Garminの応答がありませんでした。時間をおいて再度お試しください。";
-    return "取り込みに失敗しました:"+((e&&e.message)||"不明なエラー");
+  /* ---------- スクショから読み取り(端末内で文字認識。画像はどこにも送信しない) ---------- */
+  // ブラウザ版と共通の解析ロジック(lines: [{text, bbox:{x0,y0,x1,y1}}], 画像の幅W)
+  function parseRunShot(lines,W){
+    const L=lines.map(l=>({t:l.text.replace(/\s+/g,"").replace(/[，,]/g,".").replace(/[：]/g,":").replace(/[Oo](?=\d)|(?<=\d)[Oo]/g,"0"),b:l.bbox}))
+      .filter(l=>l.t);
+    const cy=l=>(l.b.y0+l.b.y1)/2, hgt=l=>l.b.y1-l.b.y0;
+    const out={};
+    const VAL={
+      dist:/^(\d{1,3}\.\d{1,2})(?:km)?$/i,
+      time:/^(\d{1,2}:\d{2}(?::\d{2})?)$/,
+      pace:/^(\d{1,2}:\d{2})(?:min)?\/?(?:km)?$/i,
+      hr:/^(\d{2,3})(?:bpm)?$/i,
+    };
+    const LAB=[
+      ["dist",/^距離/],["time",/^(合計タイム|時間|タイム|経過時間|総時間|移動時間)$/],["pace",/^平均ペース$/],
+      ["hr",/^平均心拍(数)?$/],["hrMax",/^最大心拍(数)?$/]];
+    const valRe=k=>k==="hrMax"?VAL.hr:VAL[k];
+    // ラベルに対応する値:同じ行の右側を優先、なければ真上(大きな数字の下にラベルがある画面)
+    function findVal(lab,k){
+      const re=valRe(k);let best=null,bs=1e9;
+      for(const v of L){if(v===lab||!re.test(v.t))continue;
+        const dy=Math.abs(cy(v)-cy(lab)),h=Math.max(hgt(lab),hgt(v));
+        if(dy<=h*0.9&&v.b.x0>=lab.b.x1-5){const s=dy+(v.b.x0-lab.b.x1)*0.05;if(s<bs){bs=s;best=v;}continue;}
+        const above=cy(lab)-cy(v);const ov=Math.min(v.b.x1,lab.b.x1+W*0.08)-Math.max(v.b.x0,lab.b.x0-W*0.08);
+        if(above>0&&above<=h*4&&ov>0){const s=1000+above;if(s<bs){bs=s;best=v;}}
+      }
+      return best?best.t.match(re)[1]:null;
+    }
+    for(const l of L){
+      // 1行に「平均ペース 4:56/km」のようにラベルと値がつながって読めた場合
+      for(const [k,re] of LAB){
+        if(out[k]!=null)continue;
+        const lt0=l.t.replace(/[^\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ーA-Za-z0-9.:\/()]+$/u,"");   // 末尾のアイコン(⑦など)を除く
+        const lt=lt0.replace(/[\d.:\/a-z]+$/i,"");
+        if(!re.test(lt))continue;
+        const inline=lt0.slice(lt.length);
+        if(inline&&valRe(k).test(inline)){out[k]=inline.match(valRe(k))[1];continue;}
+        const v=findVal(l,k);if(v)out[k]=v;
+      }
+    }
+    // 時刻:「1時間前」「15分前」
+    for(const l of L){const m=l.t.match(/^(\d{1,2})(時間|分)前$/);if(m){out.agoMin=+m[1]*(m[2]==="時間"?60:1);break;}}
+    // 変換
+    const toSec=s=>{const p=s.split(":").map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1];};
+    const r={};
+    if(out.dist)r.dist=+out.dist;
+    if(out.time){let s=toSec(out.time);if(out.time.split(":").length===2&&s<6*60&&out.pace)s=null;if(s)r.sec=s;}
+    if(out.pace){const s=toSec(out.pace);if(s>=150&&s<=900)r.paceSec=s;}
+    if(out.hr){const v=+out.hr;if(v>=60&&v<=230)r.hr=v;}
+    if(out.hrMax){const v=+out.hrMax;if(v>=60&&v<=240)r.hrMax=v;}
+    if(out.agoMin!=null)r.agoMin=out.agoMin;
+    // 足りない項目を他から計算
+    if(!r.dist&&r.sec&&r.paceSec)r.dist=Math.round(r.sec/r.paceSec*100)/100;
+    if(!r.sec&&r.dist&&r.paceSec)r.sec=Math.round(r.dist*r.paceSec);
+    if(!r.paceSec&&r.dist&&r.sec)r.paceSec=Math.round(r.sec/r.dist);
+    return r;
   }
-  async function gFetch(url,opt){
-    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
-    try{const r=await fetch(url,{...opt,signal:ac.signal,cache:"no-store"});
-      if(!r.ok){const e=new Error("HTTP "+r.status);e.status=r.status;throw e;}return r;}
-    catch(e){if(e.status)throw e;const x=new Error(e.message);x.kind=e.name==="AbortError"?"timeout":"blocked";throw x;}
-    finally{clearTimeout(tm);}
+  let ocrWorker=null;
+  function loadScript(src){return new Promise((ok,ng)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>ng(new Error("load"));document.head.appendChild(s);});}
+  async function getOcr(){
+    if(ocrWorker)return ocrWorker;
+    if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
+    // 読み込みに失敗したら(60秒で打ち切り)、「準備中」のまま止まらないようにエラーを返す
+    const w=await new Promise((ok,ng)=>{const fail=()=>{clearTimeout(t);ng(new Error("load"));};const t=setTimeout(fail,60000);
+      Tesseract.createWorker("jpn",1,{langPath:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/jpn/4.0.0_best_int",errorHandler:fail})
+        .then(x=>{clearTimeout(t);ok(x);},fail);});
+    await w.setParameters({tessedit_pageseg_mode:"11"});
+    ocrWorker=w;return ocrWorker;
   }
-  function jwtExp(t){try{const p=t.split(".")[1];return JSON.parse(atob(p.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((p.length+3)%4))).exp*1000;}catch(_){return Date.now()+20*3600e3;}}
-  async function gToken(force){
-    if(!force&&gcfg.token&&gcfg.exp-Date.now()>3600e3)return gcfg.token;   // 有効期限まで1時間以上あれば再利用
-    const r=await gFetch(G_BASE+"/personalapitoken-service/personal-api/personal-api-key/token",{method:"POST",headers:{"Accept":"*/*","Authorization":"ApiKey "+gcfg.key}});
-    const t=(await r.text()).trim();if(!t)throw new Error("トークンが空でした");
-    gcfg.token=t;gcfg.exp=jwtExp(t);gSave();return t;
+  // 前処理:幅900pxに縮小→グレースケール→背景が暗ければ白黒反転→コントラスト強調
+  async function prepImage(file){
+    const bmp=await createImageBitmap(file);const W=900,H=Math.round(bmp.height*W/bmp.width);
+    const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.drawImage(bmp,0,0,W,H);
+    const im=x.getImageData(0,0,W,H),d=im.data;let sum=0,n=0;
+    for(let i=0;i<d.length;i+=4){const g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];d[i]=g;if((i>>2)%7===0){sum+=g;n++;}}
+    const inv=sum/n<128,f=1.857;
+    for(let i=0;i<d.length;i+=4){let g=d[i];if(inv)g=255-g;g=Math.max(0,Math.min(255,(g-127.5)*f+127.5));d[i]=d[i+1]=d[i+2]=g;}
+    x.putImageData(im,0,0);return {canvas:c,W};
   }
-  async function gGet(path,params){
-    const q=params?"?"+new URLSearchParams(params).toString():"";
-    const call=async tok=>gFetch(G_BASE+path+q,{headers:{"Accept":"application/json","Authorization":"Bearer "+tok}});
-    let r;try{r=await call(await gToken(false));}catch(e){if(e.status===401){r=await call(await gToken(true));}else throw e;}
-    const tx=await r.text();return tx?JSON.parse(tx):null;
-  }
-  const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-  // Garminのアクティビティ(ランニング)を、記録1件の形式に変換
-  function gToRun(a){
-    const st=String(a.startTimeLocal||"");const m=st.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})/);if(!m)return null;
-    const dist=Math.round((+a.distance||0)/10)/100, sec=Math.round(+a.duration||+a.elapsedDuration||+a.movingDuration||0);
-    if(!(dist>=0.5)||!(sec>0))return null;
-    const hr=a.averageHR?Math.round(+a.averageHR):null, hrMax=a.maxHR?Math.round(+a.maxHR):null;
-    const r={id:"g"+a.activityId,garminId:String(a.activityId),date:m[1],start:`${+m[2]}:${m[3]}`,dist,sec,hr,hrMax,temp:null,hum:null,weather:"cloudy",course:0,race:false};
-    r.race=isAllOut(r.hr,state.settings);return r;
-  }
-  let gBusy=false;
-  async function gImport(auto){
-    if(gBusy||!gcfg.key)return;gBusy=true;$("gImport").disabled=true;$("gSave").disabled=true;
-    gMsg("Garminからランニングを取得しています…");
+  function ocrMsg(html,cls){const e=$("ocrMsg");e.innerHTML=html;e.className="ocrmsg"+(cls?" "+cls:"");}
+  $("ocrBtn").addEventListener("click",()=>$("ocrFile").click());
+  $("ocrFile").addEventListener("change",async ev=>{
+    const files=[...ev.target.files];ev.target.value="";if(!files.length)return;
+    const btn=$("ocrBtn");btn.disabled=true;
     try{
-      const end=new Date(),start=new Date(Date.now()-30*864e5);
-      const list=await gGet("/activitylist-service/activities/search/activities",{start:0,limit:50,startDate:ymd(start),endDate:ymd(end),activityType:"running"});
-      const acts=(Array.isArray(list)?list:(list&&list.activities)||[]).filter(a=>!a.activityType||!a.activityType.typeKey||/run/i.test(a.activityType.typeKey));
-      const have=new Set(state.runs.map(r=>r.garminId).filter(Boolean));
-      const toMin=s=>{const [h2,m2]=String(s||"0:0").split(":");return (+h2)*60+(+m2);};
-      let added=0,linked=0;const newRuns=[];
-      for(const a of acts){
-        if(have.has(String(a.activityId)))continue;
-        const r=gToRun(a);if(!r)continue;
-        // 手入力済みの同じラン(同じ日・開始時刻±20分・距離±0.5km)があれば、重複させずに紐づけだけ行う
-        const dup=state.runs.find(x=>!x.garminId&&x.date===r.date&&Math.abs((+x.dist||0)-r.dist)<=0.5&&(!x.start||Math.abs(toMin(x.start)-toMin(r.start))<=20));
-        if(dup){dup.garminId=r.garminId;linked++;continue;}
-        newRuns.push(r);
+      ocrMsg(ocrWorker?"読み取り中…":"読み取りの準備中…(初回のみ数秒〜十数秒かかります)");
+      const w=await getOcr();const got={};
+      for(let i=0;i<files.length;i++){
+        ocrMsg(`読み取り中…(${i+1}/${files.length}枚目)`);
+        const {canvas,W}=await prepImage(files[i]);
+        const {data}=await Promise.race([w.recognize(canvas),new Promise((_,ng)=>setTimeout(()=>ng(new Error("timeout")),90000))]);
+        const r=parseRunShot(data.lines||[],W);for(const k in r)if(got[k]==null)got[k]=r[k];
       }
-      // 天気を自動取得(走る場所の地点、走っていた時間帯の平均)
-      for(const r of newRuns){
-        try{const hr=await fetchHourly(r.date,state.settings.loc);const s=summarize(hr,toMin(r.start),r.sec/60);
-          if(s){r.temp=s.temp;r.hum=s.hum;r.weather=s.weather;}}catch(_){}
-      }
-      if(newRuns.length){state.runs.push(...newRuns);state.runs.sort((a,b)=>(a.date+(a.start||"").padStart(5,"0")).localeCompare(b.date+(b.start||"").padStart(5,"0")));
-        // 追加分以降の記録の予想タイムを、日付順に再計算
-        const first=newRuns.map(r=>r.date).sort()[0];for(const r of state.runs){if(r.date>=first)Object.assign(r,snapshotFor(r));}
-        added=newRuns.length;}
-      if(added||linked)save();
-      gcfg.last=Date.now();gSave();
-      gMsg(added?`${added}件のランを取り込みました${linked?`(手入力済み${linked}件は紐づけのみ)`:""}。`:(linked?`新しいランはありません(手入力済み${linked}件を紐づけ)。`:"新しいランはありませんでした。"),"ok");
-      if(added){render();try{$("predSec").scrollIntoView({behavior:"smooth",block:"start"});}catch(_){}}
-    }catch(e){gMsg(gErr(e),"ng");}
-    finally{gBusy=false;$("gImport").disabled=!gcfg.key;$("gSave").disabled=false;}
-  }
-  $("gKeyShow").addEventListener("click",()=>{const k=$("gKey");const show=k.type==="password";k.type=show?"text":"password";$("gKeyShow").textContent=show?"隠す":"表示";});
-  $("gSave").addEventListener("click",async()=>{
-    const k=$("gKey").value.trim();if(!k){gMsg("APIキーを入力してください。","ng");return;}
-    if(k!==gcfg.key){gcfg.key=k;gcfg.token="";gcfg.exp=0;}gSave();$("gImport").disabled=false;
-    gMsg("接続テスト中…");$("gSave").disabled=true;
-    try{await gToken(true);gMsg("接続できました。「Garminから取り込む」で直近30日のランを取り込めます。","ok");}
-    catch(e){gMsg(gErr(e),"ng");}finally{$("gSave").disabled=false;}
+      // 複数枚から集めた値で、足りない項目を計算し直す
+      if(!got.dist&&got.sec&&got.paceSec)got.dist=Math.round(got.sec/got.paceSec*100)/100;
+      if(!got.sec&&got.dist&&got.paceSec)got.sec=Math.round(got.dist*got.paceSec);
+      applyOcr(got,files.length);
+    }catch(e){
+      ocrMsg(e&&e.message==="load"?"読み取り機能を読み込めませんでした。通信状況を確認するか、ブラウザで直接開いてお試しください。":"読み取りに失敗しました。結果画面のスクショか確認して、もう一度お試しください。","ng");
+    }finally{btn.disabled=false;}
   });
-  $("gImport").addEventListener("click",()=>gImport(false));
-  $("gAuto").addEventListener("change",()=>{gcfg.auto=$("gAuto").checked;gSave();});
-  (function(){const b=$("gForget");let t=null;b.addEventListener("click",()=>{
-    if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="もう一度押すとキーを削除";clearTimeout(t);t=setTimeout(()=>{b.dataset.armed="";b.textContent="キーを削除";},4000);return;}
-    clearTimeout(t);b.dataset.armed="";b.textContent="キーを削除";gcfg={key:"",token:"",exp:0,auto:true,last:0};try{localStorage.removeItem(G_LS);}catch(_){}gSync();});})();
-  gSync();
-  // 開いたときの自動取り込み(前回から30分以上たっていれば)
-  if(gcfg.key&&gcfg.auto&&Date.now()-(gcfg.last||0)>30*60e3)setTimeout(()=>gImport(true),1500);
+  function applyOcr(g){
+    const hit=[],miss=[];const flash=ids=>ids.forEach(id=>{const el=$(id);if(!el)return;el.classList.remove("ocr-hit");void el.offsetWidth;el.classList.add("ocr-hit");});
+    if(g.agoMin!=null&&g.sec){   // 「1時間前」などから走り始め時刻を逆算
+      const st=new Date(Date.now()-g.agoMin*60e3-g.sec*1e3);
+      $("fDate").value=`${st.getFullYear()}-${pad(st.getMonth()+1)}-${pad(st.getDate())}`;$("fDate").dispatchEvent(new Event("change"));
+      $("fSh").value=st.getHours();$("fSm").value=Math.floor(st.getMinutes()/5)*5;$("fSh").dispatchEvent(new Event("change"));
+      hit.push(`走り始め <b>${st.getHours()}:${pad(Math.floor(st.getMinutes()/5)*5)}</b>`);flash(["fSh","fSm"]);
+    }
+    if(g.dist){setDist(g.dist);hit.push(`距離 <b>${(+$("fDist").value).toFixed(1)}km</b>`);flash(["fDk","fDd"]);}else miss.push("距離");
+    if(g.sec){setTime(g.sec);hit.push(`タイム <b>${hms(g.sec)}</b>`);flash(["fTh","fTm","fTs"]);lastEdited="time";}else miss.push("タイム");
+    if(g.paceSec)setPace(g.paceSec);else if(g.dist&&g.sec)setPace(g.sec/(+$("fDist").value));   // 画面に表示されたペースを優先
+    if(g.paceSec||(g.dist&&g.sec)){hit.push(`ペース <b>${$("fPm").value}:${pad($("fPs").value)}</b>`);flash(["fPm","fPs"]);}
+    if(g.hr){setSel($("fHr"),g.hr);hit.push(`平均心拍 <b>${g.hr}</b>`);flash(["fHr"]);}else miss.push("平均心拍");
+    if(g.hrMax){setSel($("fHrMax"),g.hrMax);hit.push(`最大心拍 <b>${g.hrMax}</b>`);flash(["fHrMax"]);}
+    try{updatePreview();schedWx();fitDigits();}catch(_){}
+    if(!hit.length){ocrMsg("距離・タイム・心拍を読み取れませんでした。結果画面(距離やペースが表示された画面)のスクショを選んでください。","ng");return;}
+    ocrMsg(`読み取りました:${hit.join("・")}${miss.length?`<br>読み取れなかった項目:${miss.join("・")}(手で選んでください)`:""}<br>内容を確認して「記録して試算」を押してください。`,"ok");
+  }
+  try{localStorage.removeItem("marathon-garmin-v1");}catch(_){}   // 廃止したGarmin連携の接続設定を端末から消す
+  /* ---------- ランニング登録後のアドバイス ---------- */
+  function buildAdvice(r){
+    const s=state.settings, agg=aggregate(state.runs,s);
+    const runs=[...state.runs].sort((a,b)=>(a.date+(a.start||"").padStart(5,"0")).localeCompare(b.date+(b.start||"").padStart(5,"0")));
+    const idx=runs.indexOf(r), prev=idx>0?runs[idx-1]:null;
+    const day=d=>new Date(d+"T00:00:00").getTime();
+    const mpIdeal=agg?agg.min/(1+(agg.race||0)/100)/42.195:null;               // 好条件でのマラソンペース(分/km)
+    const cond=heatPct(r.temp,r.hum)+wPct(r.weather);
+    const pace=(r.sec/60)/r.dist, paceAdj=pace/(1+cond/100), ratio=mpIdeal?paceAdj/mpIdeal:null;
+    const mx=maxHr(s), rest=s.rest>0?s.rest:null, hrr=(r.hr&&mx&&rest)?(r.hr-rest)/(mx-rest):null;
+    // 練習の種類
+    let type="ジョグ";
+    if(r.race)type="全力走";else if(r.dist>=20)type="ロング走";
+    else if(ratio!=null&&ratio<0.97)type="スピード練習";
+    else if(ratio!=null&&ratio<=1.05&&r.dist>=8)type="マラソンペース走";
+    else if(ratio!=null&&ratio<=1.15)type="やや速めのジョグ";
+    const hard=x=>x&&(x.race||x.dist>=20||(()=>{const h2=(x.hr&&mx&&rest)?(x.hr-rest)/(mx-rest):0;return h2>=0.82;})());
+    // 期間の集計
+    const t0=day(r.date), km=(a,b)=>state.runs.filter(x=>{const d=day(x.date);return d>t0-a*864e5&&d<=t0-b*864e5;}).reduce((t,x)=>t+(+x.dist||0),0);
+    const last7=km(7,0), prev7=km(14,7);
+    const longest=Math.max(0,...state.runs.filter(x=>{const d=(t0-day(x.date))/864e5;return d>=0&&d<=42;}).map(x=>+x.dist||0));
+    const mo=s.monthly||0;
+    // 予想タイムの変化
+    let trend="";
+    if(r.predMin&&prev&&prev.predMin){const d=Math.round((r.predMin-prev.predMin)*60);
+      trend=d<=-1?`<span class="up">前回より ${ms(-d)} 短縮</span>`:d>=1?`<span class="down">前回より ${ms(d)} 遅く</span>`:"前回と同じ";}
+    const sum=`<span class="adv-type">${type}</span>${r.dist}km・<b>${ms(pace*60)}</b>/km${r.hr?`・心拍${r.hr}${hrr!=null?`(強度${Math.round(hrr*100)}%)`:""}`:""}`+
+      (r.predMin?`<br>フル予想 <b>${hms(r.predMin*60)}</b>${trend?`(${trend})`:""}`:"");
+    const tips=[];let pri=0;const add=(ic,t,b)=>tips.push({p:PRI[ic]??9,o:pri++,h:`<li><span class="ic">${ic}</span><b>${t}</b>${b}</li>`});
+    const PRI={"😴":1,"💓":2,"👍":2,"⚡":2,"🌡️":3,"🧤":3,"🏃":4,"🎯":4,"📈":5,"📅":6,"〰️":6,"✨":7,"✅":8};   // 表示の優先順位(上位3件)
+    const mpStr=mpIdeal?ms(mpIdeal*60):null;
+    // 1. 回復(連日の強い練習)
+    if(prev&&hard(r)&&hard(prev)&&(t0-day(prev.date))/864e5<=1)
+      add("😴","次は回復を優先",`強い練習が2日続きました。明日は休養か、会話できる程度のジョグ(${mpIdeal?ms(mpIdeal*60*1.2):"ゆっくり"}/km前後)で疲労を抜くと、次のポイント練習の質が上がります。`);
+    // 2. 強度の妥当性
+    if(type==="ジョグ"&&hrr!=null&&hrr>=0.80)
+      add("💓","ジョグにしては心拍が高め",`心拍の強度が${Math.round(hrr*100)}%でした。ジョグは70%前後が目安です。ペースを10〜15秒/km落とすと、疲労を残さず距離を伸ばせます。`);
+    else if(type==="マラソンペース走"&&hrr!=null&&hrr<0.80)
+      add("👍","マラソンペースを楽に走れています",`マラソンペース付近(${mpStr}/km)を強度${Math.round(hrr*100)}%で走れました。持久力が付いてきています。次は距離を2〜3km伸ばしてみましょう。`);
+    else if(type==="スピード練習")
+      add("⚡","スピード練習の後はつなぎを",`マラソンペース(${mpStr}/km)より速い練習でした。週1回までを目安にし、翌日はジョグでつなぐと故障を防げます。`);
+    // 3. 長距離
+    if(longest<25){const nx=Math.min(30,Math.max(15,Math.round(longest)+3));
+      add("🏃","ロング走で後半の失速を防ぐ",`直近6週間の最長は${longest.toFixed(1)}kmです。週末に${nx}km程度を${mpIdeal?ms(mpIdeal*60*1.1):"ゆっくりめ"}/km前後で走り、2〜3週ごとに3kmずつ伸ばして、30km走を目指しましょう。`);}
+    else if(agg&&agg.longCredit<0.6)
+      add("🎯","ロング走の後半をマラソンペースで",`25km以上は走れています。次のロング走では、後半5〜10kmをマラソンペース(${mpStr}/km)に上げると、レース後半の粘りに直結します。`);
+    // 4. 走行量
+    if(prev7>0&&last7>prev7*1.3&&last7-prev7>10)
+      add("📈","走行距離の急増に注意",`直近7日は${last7.toFixed(1)}kmで、前の週(${prev7.toFixed(1)}km)より大きく増えています。週ごとの増加は1割程度に抑えると、故障のリスクを下げられます。`);
+    else if(mo&&mo<150)
+      add("📅","月間距離を少しずつ増やす",`平均月間${mo}kmです。毎月10〜20kmずつ増やすと、予想タイムの「走り込み補正」が小さくなります(200km前後で補正なし)。`);
+    // 5. 気象
+    if(r.temp!=null&&r.temp>=22)
+      add("🌡️","暑さの影響を差し引いて評価しています",`気温${r.temp}℃${r.hum!=null?`・湿度${r.hum}%`:""}で、約${cond.toFixed(1)}%ペースが落ちる条件でした。暑い日は給水を増やし、ペースより心拍を目安に走りましょう。`);
+    else if(r.temp!=null&&r.temp<=3)
+      add("🧤","寒い日はウォームアップを長めに","気温が低いと筋肉が硬くなり、故障しやすくなります。最初の1〜2kmはゆっくり入り、体が温まってからペースを上げましょう。");
+    // 6. ペースの安定性
+    if(!r.race&&r.hr&&r.hrMax&&r.hrMax-r.hr>25)
+      add("〰️","ペースを一定に",`平均${r.hr}・最大${r.hrMax}と心拍の振れ幅が大きめでした。坂や信号以外でのペースの上げ下げを減らすと、同じ体力でも楽に走れます。`);
+    // 7. 前向きな一言(予想タイムが良くなった時)
+    if(r.predMin&&prev&&prev.predMin&&r.predMin<prev.predMin-0.5)
+      add("✨","予想タイムが伸びています","この調子で、週1回のポイント練習(マラソンペース走かロング走)と、それ以外のジョグを組み合わせて継続しましょう。");
+    if(!tips.length)add("✅","いい練習でした","今の練習量とペースを継続しつつ、週1回はロング走かマラソンペース走を入れていきましょう。");
+    tips.sort((x,y)=>x.p-y.p||x.o-y.o);
+    return {sum,tips:tips.slice(0,3).map(x=>x.h)};
+  }
+  function showAdvice(r){
+    if(!r)return;let a;try{a=buildAdvice(r);}catch(_){return;}
+    $("adviceSum").innerHTML=a.sum;$("adviceList").innerHTML=a.tips.join("");
+    const el=$("advice");el.hidden=false;setTimeout(()=>{try{$("adviceOk").focus();}catch(_){}},50);
+  }
+  (function(){const el=$("advice"),close=()=>{el.hidden=true;};
+    $("adviceOk").addEventListener("click",close);
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!el.hidden)close();});})();
   // init
   const today=new Date();$("fDate").value=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;showDateWd();
   /* ---------- form defaults ---------- */
